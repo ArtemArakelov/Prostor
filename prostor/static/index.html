@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Простор — панель администратора</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--txt:#1b1f24;--mut:#6a737d;--line:#e3e6ea;--acc:#2563eb;--acc2:#1d4ed8;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--chip:#eef2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#171c23;--txt:#e8ebef;--mut:#98a1ac;--line:#262d36;--acc:#5b8def;--acc2:#7aa2f7;--chip:#1c2540}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--card)}
+h1{margin:0;font-size:22px}h1 small{font-weight:400;color:var(--mut);font-size:14px;margin-left:8px}
+main{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.chip{background:var(--chip);color:var(--acc2);border-radius:999px;padding:3px 10px;font-size:13px}
+.tabs{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px}.kpi>span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}.wrap{overflow-x:auto}.wrap table{min-width:760px}
+.bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;min-width:110px}.bar i{display:block;height:100%}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.red{background:var(--bad)}.yellow{background:var(--warn)}.green{background:var(--ok)}
+button.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}button.btn:hover{background:var(--acc2)}
+button.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}button.btn:disabled{opacity:.55;cursor:wait}
+.msg{border-left:4px solid var(--acc);background:var(--card);border-radius:8px;padding:12px 16px;margin:10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.note{color:var(--mut);font-size:13px}.badge{font-size:12px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.b-safe{background:#dcfce7;color:#166534}.b-duplicate{background:#e0e7ff;color:#3730a3}.b-ask{background:#fef3c7;color:#92400e}
+@media (prefers-color-scheme:dark){.b-safe{background:#14532d;color:#bbf7d0}.b-duplicate{background:#312e81;color:#c7d2fe}.b-ask{background:#78350f;color:#fde68a}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.hide{display:none}
+input[type=number]{width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--txt);font:inherit}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.path{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-word;overflow-wrap:anywhere}.fn{font-weight:600;font-family:system-ui,Segoe UI,Roboto,sans-serif;font-size:14px}.dir{color:var(--mut);font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
+.fields{display:grid;gap:12px}.fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.fields input{width:100%}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;align-items:start}.card h3{margin:0 0 12px;font-size:15px}
+.big{font-size:28px;font-weight:700}.pos{color:var(--ok)}.neg{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Простор<small>ИИ-агент, который освобождает место на рабочих компьютерах</small></h1>
+  <div class="row" style="margin:0"><span class="chip" id="aiChip">ИИ: …</span><button class="btn sec" id="resetBtn">Сбросить демо</button></div>
+</header>
+<main>
+  <div class="chips"><span class="chip">1 Сканер</span><span class="chip">2 Классификатор</span><span class="chip">3 Переговорщик</span><span class="chip">4 Контролёр (код, не ИИ)</span><span class="chip">5 Отчётник</span></div>
+  <div class="tabs"><button class="tab on" data-t="fleet">Парк</button><button class="tab" data-t="archive">Архив и возврат</button><button class="tab" data-t="log">Журнал</button><button class="tab" data-t="econ">Экономика</button></div>
+
+  <section id="t-fleet">
+    <div class="cards" id="kpis"></div>
+    <div class="wrap"><table><thead><tr><th>Компьютер</th><th>Сотрудник</th><th>Диск</th><th>Свободно</th><th>Заполнится</th><th>В архиве</th><th></th></tr></thead><tbody id="fleetBody"></tbody></table></div>
+    <div id="scanPanel" class="hide">
+      <h2 id="scanTitle" style="margin:26px 0 4px"></h2>
+      <div class="msg" id="empMsg"></div>
+      <div class="note" id="aiNote"></div>
+      <div id="scanBody">
+      <div class="row"><button class="btn sec" id="selSafe">Выбрать безопасное</button><button class="btn sec" id="selAll">Выбрать всё</button><button class="btn sec" id="selNone">Снять всё</button><span class="note" id="selInfo"></span></div>
+      <div class="wrap"><table><thead><tr><th></th><th>Файл</th><th>Размер</th><th>Не менялся</th><th>Тип</th><th>Действие</th><th>Почему</th><th></th></tr></thead><tbody id="propBody"></tbody></table></div>
+      <div class="row"><button class="btn" id="applyBtn">Применить выбранное</button><span class="note">Ничего не выполняется без нажатия. Ярлык в архиве позволяет вернуть файл в один клик.</span></div>
+      </div>
+      <div id="applyRes"></div>
+    </div>
+  </section>
+
+  <section id="t-archive" class="hide"><p class="note">Убранные файлы хранятся в архиве компании (сетевой диск или облако). На компьютере сотрудника остаётся только ярлык, поэтому место освобождается сразу, а файл возвращается в один клик.</p><div class="wrap"><table><thead><tr><th>Компьютер</th><th>Файл</th><th>Размер</th><th>Когда</th><th></th></tr></thead><tbody id="archBody"></tbody></table></div></section>
+  <section id="t-log" class="hide"><div class="wrap"><table><thead><tr><th>Время</th><th>ПК</th><th>Действие</th><th>Файл</th><th>ГБ</th><th>Итог</th></tr></thead><tbody id="logBody"></tbody></table></div></section>
+
+  <section id="t-econ" class="hide">
+    <h2 style="margin:4px 0 14px">Калькулятор окупаемости</h2>
+    <div class="cards" id="econOut"></div>
+    <div class="note" id="econNote" style="margin:-2px 0 18px"></div>
+    <div class="grid3">
+      <div class="card"><h3>Компания</h3><div class="fields">
+        <label>Компьютеров в компании<input type="number" id="e_n" value="30" min="1"></label>
+        <label>Обращений «нет места» в месяц<input type="number" id="e_t" value="12" min="0"></label>
+        <label>Доля обращений, которую снимет Простор, %<input type="number" id="e_s" value="70" min="0" max="100"></label>
+      </div></div>
+      <div class="card"><h3>Сколько это стоит сейчас</h3><div class="fields">
+        <label>Минут администратора на одно обращение<input type="number" id="e_m" value="40" min="1"></label>
+        <label>Ставка администратора, ₽ в час<input type="number" id="e_r" value="600" min="0"></label>
+        <label>Простой сотрудника на обращение, минут<input type="number" id="e_w" value="60" min="0"></label>
+        <label>Час сотрудника для компании, ₽<input type="number" id="e_c" value="400" min="0"></label>
+        <label>Замен диска откладывается в год<input type="number" id="e_u" value="6" min="0"></label>
+        <label>Замена диска (диск и работа), ₽<input type="number" id="e_uc" value="7000" min="0"></label>
+      </div></div>
+      <div class="card"><h3>Сколько стоит Простор</h3><div class="fields">
+        <label>Цена, ₽ за компьютер в месяц<input type="number" id="e_p" value="150" min="0"></label>
+        <label>Уходит в архив на компьютер, ГБ<input type="number" id="e_g" value="20" min="0"></label>
+        <label>Хранение архива, ₽ за ГБ в месяц<input type="number" id="e_gr" value="1" min="0" step="0.5"></label>
+      </div></div>
+    </div>
+  </section>
+</main>
+<footer class="note" style="max-width:1180px;margin:0 auto;padding:0 24px 30px">Демонстрационные данные: 5 выдуманных компьютеров, масштаб 1 КБ файла = 1 ГБ на диске. Архив в демо — папка на этом компьютере, в продукте — сетевой диск или облако компании.</footer>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G={safe:'Безопасно',duplicate:'Копия',ask:'Спросить'},A={delete:'удалить',archive:'в архив'};
+let scan=null,sel=new Set(),fleet=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3200)}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||'ошибка');return j}
+function fileCell(path){const q=path.replace(/^Users\/[^/]+\//,''),i=q.lastIndexOf('/');return `<div class="fn">${esc(q.slice(i+1))}</div><div class="dir">${esc(i>0?q.slice(0,i):'')}</div>`}
+const gb=x=>(+x).toLocaleString('ru-RU',{maximumFractionDigits:1})+' ГБ';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));['fleet','archive','log','econ'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='archive')loadArchive();if(b.dataset.t==='log')loadLog();if(b.dataset.t==='econ')econ()});
+async function loadFleet(){fleet=await api('/api/fleet');
+  $('#aiChip').textContent=fleet.ai.enabled?'ИИ: включён':'ИИ: не подключён';$('#aiChip').title=fleet.ai.enabled?fleet.ai.model:'Без ключа API разбор идёт по правилам';
+  const t=fleet.totals,red=fleet.pcs.filter(p=>p.status==='red').length;
+  $('#kpis').innerHTML=[[fleet.pcs.length,'компьютеров под присмотром'],[red,'в красной зоне'],[gb(t.freed_gb),'освобождено всего'],[gb(t.archived_gb),'сейчас в архиве']].map(([a,b])=>`<div class="card kpi"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
+  $('#fleetBody').innerHTML=fleet.pcs.map(p=>{const used=100-p.free_pct,col=p.status==='red'?'var(--bad)':p.status==='yellow'?'var(--warn)':'var(--ok)';
+   return `<tr><td><span class="dot ${p.status}"></span><b>${esc(p.pc)}</b></td><td>${esc(p.user)}<div class="note">${esc(p.role)}</div></td><td><div class="bar"><i style="width:${used}%;background:${col}"></i></div><div class="note">${gb(p.used_gb)} из ${p.total_gb} ГБ</div></td><td>${gb(p.free_gb)} <span class="note">(${p.free_pct}%)</span></td><td>${p.days_to_full==null?'—':'через '+p.days_to_full+' дн.'}</td><td>${p.archived_count?gb(p.archived_gb)+' <span class="note">('+p.archived_count+' ф.)</span>':'—'}</td><td><button class="btn" data-pc="${esc(p.pc)}">Сканировать</button></td></tr>`}).join('');
+  document.querySelectorAll('button[data-pc]').forEach(b=>b.onclick=()=>doScan(b.dataset.pc,b))}
+async function doScan(pc,btn){btn.disabled=true;const old=btn.textContent;btn.textContent='Сканирую…';
+  try{scan=await api('/api/scan',{pc,use_ai:true});sel=new Set(scan.proposals.filter(p=>p.group!=='ask').map(p=>p.id));renderScan();$('#scanPanel').classList.remove('hide');$('#scanPanel').scrollIntoView({behavior:'smooth'})}
+  catch(e){toast(e.message)}finally{btn.disabled=false;btn.textContent=old}}
+function renderScan(){const s=scan,pot=s.potential_gb;$('#scanBody').classList.remove('hide');
+  $('#scanTitle').textContent=`Предложение для сотрудника: ${s.user} (${s.pc})`;$('#empMsg').textContent=s.message;
+  $('#aiNote').innerHTML=[s.message_ai?'<span class="badge b-duplicate">Переговорщик: сообщение написал ИИ</span>':'<span class="badge b-ask">Переговорщик: сообщение по шаблону</span>',s.ai_used?`<span class="badge b-duplicate">Классификатор: ИИ разобрал неочевидные файлы (${s.ai_count} в списке)</span>`:'<span class="badge b-ask">Классификатор: только правила</span>',s.ai_note?`<span class="badge b-ask">${esc(s.ai_note)}</span>`:'',`Остальные ${s.keep_count} файлов не тронуты.`].filter(Boolean).join(' ');
+  $('#propBody').innerHTML=s.proposals.map(p=>`<tr><td><input type="checkbox" data-id="${esc(p.id)}" ${sel.has(p.id)?'checked':''}></td><td class="path">${fileCell(p.path)}</td><td>${gb(p.size_gb)}</td><td>${Math.max(1,Math.round(p.age_days/30))} мес.</td><td><span class="badge b-${p.group}">${G[p.group]}</span></td><td>${A[p.action]}</td><td>${esc(p.reason)}${p.source==='ai'?' <span class="badge b-duplicate">ИИ</span>':''}</td><td><button class="btn sec" data-one="${esc(p.id)}">${p.action==='delete'?'Удалить':'В архив'}</button></td></tr>`).join('')||'<tr><td colspan="8">Предложений нет — место и так в порядке.</td></tr>';
+  document.querySelectorAll('#propBody input').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);info()});
+  document.querySelectorAll('#propBody button[data-one]').forEach(b=>b.onclick=()=>applyOne(b.dataset.one,b));info();$('#applyRes').innerHTML=''}
+function info(){const t=scan.proposals.filter(p=>sel.has(p.id)).reduce((a,p)=>a+p.size_gb,0);$('#selInfo').textContent=`Выбрано ${sel.size} файлов, около ${gb(t)}`;$('#applyBtn').textContent=`Применить выбранное (${gb(t)})`}
+async function applyOne(id,btn){btn.disabled=true;
+  try{const r=await api('/api/apply',{pc:scan.pc,approved:[id],partial:true});
+   if(r.blocked.length){toast('Контролёр не пропустил: '+r.blocked[0].note);btn.disabled=false;return}
+   scan.proposals=scan.proposals.filter(p=>p.id!==id);sel.delete(id);renderScan();
+   $('#applyRes').innerHTML=`<div class="card"><div class="big pos">+${gb(r.freed_gb)}</div> освобождено. Теперь свободно ${gb(r.stats.free_gb)} из ${r.stats.total_gb} ГБ.</div>`;await loadFleet()}
+  catch(e){toast(e.message);btn.disabled=false}}
+function setSel(f){sel=new Set(scan.proposals.filter(f).map(p=>p.id));renderScan()}
+$('#selSafe').onclick=()=>setSel(p=>p.group!=='ask');$('#selAll').onclick=()=>setSel(()=>true);$('#selNone').onclick=()=>setSel(()=>false);
+$('#applyBtn').onclick=async()=>{const b=$('#applyBtn');b.disabled=true;
+  try{const r=await api('/api/apply',{pc:scan.pc,approved:[...sel]});
+   $('#applyRes').innerHTML=`<div class="card"><div class="big pos">+${gb(r.freed_gb)}</div> освобождено. Теперь свободно ${gb(r.stats.free_gb)} из ${r.stats.total_gb} ГБ.${r.blocked.length?`<div style="margin-top:8px"><b>Контролёр не пропустил ${r.blocked.length}:</b><ul>${r.blocked.map(x=>`<li class="path">${esc(x.path)} — ${esc(x.note)}</li>`).join('')}</ul></div>`:''}</div>`;
+   $('#scanTitle').textContent=`Готово: ${scan.user} (${scan.pc})`;$('#scanBody').classList.add('hide');$('#aiNote').textContent='';
+   scan=null;$('#empMsg').textContent='Файлы из архива можно вернуть на вкладке «Архив и возврат». Чтобы проверить другой компьютер, нажмите «Сканировать» в таблице выше.';await loadFleet();toast('Готово')}
+  catch(e){toast(e.message)}finally{b.disabled=false}};
+async function loadArchive(){const r=await api('/api/archived');
+  $('#archBody').innerHTML=r.items.map(i=>`<tr><td>${esc(i.pc)}<div class="note">${esc(i.user)}</div></td><td class="path">${esc(i.original)}</td><td>${gb(i.size_gb)}</td><td>${esc(i.archived_at)}</td><td><button class="btn sec" data-pc="${esc(i.pc)}" data-stub="${esc(i.stub)}">Вернуть</button></td></tr>`).join('')||'<tr><td colspan="5">В архиве пока пусто.</td></tr>';
+  document.querySelectorAll('#archBody button').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('/api/restore',{pc:b.dataset.pc,stub:b.dataset.stub});toast(r.result.status==='ok'?'Файл возвращён на место':'Не удалось: '+r.result.note);await loadFleet();await loadArchive()}catch(e){toast(e.message);b.disabled=false}})}
+const L={delete:'удалено',archive:'в архив',restore:'возврат',declined:'отклонено'};
+async function loadLog(){const r=await api('/api/log?limit=80');
+  $('#logBody').innerHTML=r.rows.map(x=>`<tr><td class="note">${esc(x.ts)}</td><td>${esc(x.pc)}</td><td>${L[x.action]||esc(x.action)}</td><td class="path">${esc((x.path||'').replace(/^Users\/[^/]+\//,''))}</td><td>${x.size_gb?(+x.size_gb).toLocaleString('ru-RU',{maximumFractionDigits:1}):''}</td><td>${x.status==='blocked'?'<b class="neg">заблокировано</b>: ':''}${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="6">Журнал пуст.</td></tr>'}
+const rub=x=>Math.round(x).toLocaleString('ru-RU')+' ₽';
+function econ(){const v=id=>+($('#'+id).value)||0,n=v('e_n');
+  const tickets=v('e_t')*(v('e_s')/100)*((v('e_m')/60)*v('e_r')+(v('e_w')/60)*v('e_c')),disks=v('e_u')*v('e_uc')/12,saved=tickets+disks;
+  const cost=n*v('e_p')+n*v('e_g')*v('e_gr'),net=saved-cost,roi=cost>0?saved/cost:0;
+  $('#econOut').innerHTML=[[rub(saved),'выгода компании в месяц'],[rub(cost),'стоит Простор вместе с хранением архива'],[`<span class="${net>=0?'pos':'neg'}">${net>=0?'+':'−'}${rub(Math.abs(net))}</span>`,'итого в месяц'],[roi.toFixed(1).replace('.',',')+'×','выгода к затратам']].map(([a,b])=>`<div class="card kpi"><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#econNote').textContent=`Выгода складывается из времени администратора и простоя сотрудников (${rub(tickets)}) и отложенных замен дисков (${rub(disks)}).`}
+document.querySelectorAll('#t-econ input').forEach(i=>i.oninput=econ);
+$('#resetBtn').onclick=async()=>{if(!confirm('Пересоздать демо-парк и очистить журнал?'))return;await api('/api/reset',{});scan=null;$('#scanPanel').classList.add('hide');await loadFleet();toast('Демо сброшено')};
+loadFleet().catch(e=>toast(e.message));
+</script>
+</body>
+</html>
